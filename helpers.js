@@ -15,13 +15,12 @@ export const promiseWithTimeout = (
 	ms,
 	timeoutError = Error('Promise timed out')
 ) => {
-	// create a promise that rejects in milliseconds
+	let timer;
 	const timeout = new Promise((_, reject) => {
-		setTimeout(() => {
-			reject(timeout); // TODO: Shouldn't this be timeoutError?
+		timer = setTimeout(() => {
+			reject(timeoutError);
 		}, ms);
 	});
 
-	// returns a race between timeout and the passed promise
-	return Promise.race([promise, timeout]);
+	return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 };
